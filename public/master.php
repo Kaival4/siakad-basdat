@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/../app/models/Akademik.php'; include __DIR__.'/../app/views/layout_top.php'; ?>
+<?php require_once __DIR__ . '/../app/auth.php'; require_once __DIR__.'/../app/models/Akademik.php'; include __DIR__.'/../app/views/layout_top.php'; ?>
 <h3>Master Data</h3>
 <h6 class="mt-3">Mata Kuliah &amp; Dosen Pengampu (2b)</h6>
 <table class="table table-sm table-striped"><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Dosen</th></tr>

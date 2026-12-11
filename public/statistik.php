@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/../app/models/Akademik.php';
+<?php require_once __DIR__ . '/../app/auth.php'; require_once __DIR__.'/../app/models/Akademik.php';
 $sem = $_GET['semester'] ?? config()['SEMESTER_AKTIF']; $batas = (float)($_GET['batas'] ?? config()['BATAS_LULUS']);
 $kode = $_GET['kode_mk'] ?? 'IF201'; $ang = ($_GET['angkatan'] ?? '') !== '' ? (int)$_GET['angkatan'] : null;
 include __DIR__.'/../app/views/layout_top.php'; ?>

@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/../app/models/Akademik.php'; require_once __DIR__.'/../app/models/Dashboard.php';
+<?php require_once __DIR__ . '/../app/auth.php'; require_once __DIR__.'/../app/models/Akademik.php'; require_once __DIR__.'/../app/models/Dashboard.php';
 $sem = config()['SEMESTER_AKTIF'];
 $prodi = mhsPerProdi(); $rg = ringkasan($sem); $stat = statistikMk($sem);
 include __DIR__.'/../app/views/layout_top.php'; ?>

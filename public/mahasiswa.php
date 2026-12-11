@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/../app/models/Akademik.php';
+<?php require_once __DIR__ . '/../app/auth.php'; require_once __DIR__.'/../app/models/Akademik.php';
 $nim = $_GET['nim'] ?? '2401010002'; $sem = $_GET['semester'] ?? config()['SEMESTER_AKTIF'];
 $pesan = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
