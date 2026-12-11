@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../db.php';
-// Ringkasan untuk kartu dashboard (bukan soal latihan; query dipisah agar tanpa subquery)
+// Ringkasan untuk kartu dashboard (bukan soal latihan, query dipisah agar tanpa subquery)
 function ringkasan(string $semester): array {
   return [
     'krs'        => q("SELECT COUNT(*) AS n FROM krs WHERE semester = ?", [$semester])[0]['n'],
