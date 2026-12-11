@@ -40,7 +40,7 @@ function pesertaMk(string $kodeMk, ?int $angkatan = null): array {
           WHERE k.kode_mk = ?";
   $p = [$kodeMk];
   if ($angkatan) { $sql .= " AND s.angkatan = ?"; $p[] = $angkatan; }
-  return q($sql . " ORDER BY k.nilai_angka DESC", $p);
+  return q($sql . " ORDER BY k.nilai_angka IS NULL, k.nilai_angka DESC, s.nim", $p);
 }
 // Soal 2g + 2h + 2j (syarat semester di ON agar MK tanpa peserta tetap muncul)
 function statistikMk(string $semester, float $batas = 55): array {
@@ -123,4 +123,182 @@ function mkTidakLulus(float $batas = 55, int $minMhs = 2): array {
             WHERE k.nilai_angka < ?
             GROUP BY m.kode_mk, m.nama_mk
             HAVING COUNT(k.nim) >= ?", [$batas, $minMhs]);
+}
+
+// ==========================================
+// CRUD MAHASISWA - BAGIAN A
+// ==========================================
+
+// Menambahkan mahasiswa
+function tambahMahasiswa(
+  string $nim,
+  string $nama,
+  string $prodi,
+  int $angkatan
+): void {
+  q(
+    "INSERT INTO mahasiswa (nim, nama, prodi, angkatan)
+     VALUES (?, ?, ?, ?)",
+    [$nim, $nama, $prodi, $angkatan]
+  );
+}
+
+// Mengubah mahasiswa
+function ubahMahasiswa(
+  string $nim,
+  string $nama,
+  string $prodi,
+  int $angkatan
+): void {
+  q(
+    "UPDATE mahasiswa
+     SET nama = ?, prodi = ?, angkatan = ?
+     WHERE nim = ?",
+    [$nama, $prodi, $angkatan, $nim]
+  );
+}
+
+// Menghapus mahasiswa
+function hapusMahasiswa(string $nim): void {
+  q(
+    "DELETE FROM mahasiswa WHERE nim = ?",
+    [$nim]
+  );
+}
+
+// ==========================================
+// CRUD DOSEN - BAGIAN A
+// ==========================================
+
+// Mengambil seluruh data dosen
+function semuaDosen(): array {
+  return q("SELECT * FROM dosen ORDER BY nidn");
+}
+
+// Mengambil satu dosen berdasarkan NIDN
+function dosenByNidn(string $nidn): ?array {
+  return q(
+    "SELECT * FROM dosen WHERE nidn = ?",
+    [$nidn]
+  )[0] ?? null;
+}
+
+// Menambahkan dosen
+function tambahDosen(
+  string $nidn,
+  string $namaDosen,
+  ?string $email
+): void {
+  q(
+    "INSERT INTO dosen (nidn, nama_dosen, email)
+     VALUES (?, ?, ?)",
+    [$nidn, $namaDosen, $email]
+  );
+}
+
+// Mengubah data dosen
+function ubahDosen(
+  string $nidn,
+  string $namaDosen,
+  ?string $email
+): void {
+  q(
+    "UPDATE dosen
+     SET nama_dosen = ?, email = ?
+     WHERE nidn = ?",
+    [$namaDosen, $email, $nidn]
+  );
+}
+
+// Menghapus dosen hanya jika tidak mengampu MK
+function hapusDosen(string $nidn): void {
+  $cek = q(
+    "SELECT COUNT(*) AS jumlah
+     FROM matakuliah
+     WHERE nidn = ?",
+    [$nidn]
+  );
+
+  if ((int)$cek[0]['jumlah'] > 0) {
+    throw new RuntimeException(
+      "Dosen tidak dapat dihapus karena masih mengampu mata kuliah."
+    );
+  }
+
+  q(
+    "DELETE FROM dosen WHERE nidn = ?",
+    [$nidn]
+  );
+}
+
+// ==========================================
+// CRUD MATA KULIAH - BAGIAN A
+// ==========================================
+
+// Mengambil seluruh data mata kuliah beserta dosen
+function semuaMatakuliah(): array {
+  return q(
+    "SELECT m.*, d.nama_dosen
+     FROM matakuliah m
+     LEFT JOIN dosen d ON m.nidn = d.nidn
+     ORDER BY m.kode_mk"
+  );
+}
+
+// Mengambil satu mata kuliah berdasarkan kode MK
+function matakuliahByKode(string $kodeMk): ?array {
+  return q(
+    "SELECT * FROM matakuliah WHERE kode_mk = ?",
+    [$kodeMk]
+  )[0] ?? null;
+}
+
+// Menambahkan mata kuliah
+function tambahMatakuliah(
+  string $kodeMk,
+  string $namaMk,
+  int $sks,
+  string $nidn
+): void {
+  q(
+    "INSERT INTO matakuliah (kode_mk, nama_mk, sks, nidn)
+     VALUES (?, ?, ?, ?)",
+    [$kodeMk, $namaMk, $sks, $nidn]
+  );
+}
+
+// Mengubah data mata kuliah
+function ubahMatakuliah(
+  string $kodeMk,
+  string $namaMk,
+  int $sks,
+  string $nidn
+): void {
+  q(
+    "UPDATE matakuliah
+     SET nama_mk = ?, sks = ?, nidn = ?
+     WHERE kode_mk = ?",
+    [$namaMk, $sks, $nidn, $kodeMk]
+  );
+}
+
+// Menghapus mata kuliah hanya jika belum digunakan di KRS
+function hapusMatakuliah(string $kodeMk): void {
+  $cek = q(
+    "SELECT COUNT(*) AS jumlah
+     FROM krs
+     WHERE kode_mk = ?",
+    [$kodeMk]
+  );
+
+  if ((int)$cek[0]['jumlah'] > 0) {
+    throw new RuntimeException(
+      "Mata kuliah tidak dapat dihapus karena sudah digunakan dalam KRS."
+    );
+  }
+
+  q(
+    "DELETE FROM matakuliah WHERE kode_mk = ?",
+    [$kodeMk]
+  );
 }
