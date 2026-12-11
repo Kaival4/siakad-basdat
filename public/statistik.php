@@ -1,4 +1,5 @@
 <?php
+<<<<<<< HEAD
 require_once __DIR__ . '/../app/auth.php';
  require_once __DIR__.'/../app/models/Akademik.php';
 $sem = $_GET['semester'] ?? config()['SEMESTER_AKTIF']; $batas = (float)($_GET['batas'] ?? config()['BATAS_LULUS']);
@@ -27,3 +28,15 @@ include __DIR__.'/../app/views/layout_top.php'; ?>
 <h6 class="mt-4">MK dengan minimal 2 mahasiswa tidak lulus (2j)</h6>
 <table class="table table-sm" style="max-width:400px"><?php foreach (mkTidakLulus($batas) as $r): ?><tr><td><?=e($r['nama_mk'])?></td><td><?=e($r['jumlah_tidak_lulus'])?></td></tr><?php endforeach; ?></table>
 <?php include __DIR__.'/../app/views/layout_bottom.php';
+=======
+require_once __DIR__.'/../app/auth.php';require_once __DIR__.'/../app/models/KrsNilai.php';wajib_login();
+$default=function_exists('config')?(config()['SEMESTER_AKTIF']??'2026/2027 Ganjil'):'2026/2027 Ganjil';$semester=trim($_GET['semester']??$default);
+$total=total_sks_mahasiswa($semester);$peserta=peserta_per_mk($semester);$rata=rata_rata_tertimbang($semester);
+function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
+?><!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Statistik Akademik</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><body class="bg-light">
+<nav class="navbar navbar-dark px-3" style="background:#0e3b2c"><a class="navbar-brand" href="index.php">SiAkad</a><a class="text-white" href="logout.php">Keluar</a></nav><main class="container py-4"><h2>Statistik Akademik</h2>
+<form method="get" class="d-flex gap-2 mb-4"><input class="form-control" name="semester" value="<?=h($semester)?>"><button class="btn btn-success">Tampilkan</button></form>
+<?php foreach([['Total SKS per Mahasiswa (2e)',$total,['nim'=>'NIM','nama'=>'Nama','total_sks'=>'Total SKS']],['Peserta per Mata Kuliah (2f)',$peserta,['kode_mk'=>'Kode MK','nama_mk'=>'Mata Kuliah','jumlah_peserta'=>'Jumlah Peserta']],['Rata-rata Nilai Tertimbang SKS (2i)',$rata,['nim'=>'NIM','nama'=>'Nama','rata_tertimbang'=>'Rata-rata Tertimbang']]] as [$title,$rows,$cols]):?>
+<section class="card card-body mb-4"><h5><?=h($title)?></h5><div class="table-responsive"><table class="table table-striped"><thead><tr><?php foreach($cols as $label):?><th><?=h($label)?></th><?php endforeach;?></tr></thead><tbody><?php foreach($rows as $r):?><tr><?php foreach($cols as $field=>$label):?><td><?=($field==='rata_tertimbang'&&$r[$field]===null)?'–':h($r[$field])?></td><?php endforeach;?></tr><?php endforeach;?></tbody></table></div></section><?php endforeach;?>
+</main></body></html>
+>>>>>>> c263c60718b40703960b5796a790a032ecc3f8df
