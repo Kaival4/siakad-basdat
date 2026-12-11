@@ -1,42 +1,352 @@
+
 <?php
-<<<<<<< HEAD
 require_once __DIR__ . '/../app/auth.php';
- require_once __DIR__.'/../app/models/Akademik.php';
-$sem = $_GET['semester'] ?? config()['SEMESTER_AKTIF']; $batas = (float)($_GET['batas'] ?? config()['BATAS_LULUS']);
-$kode = $_GET['kode_mk'] ?? 'IF201'; $ang = ($_GET['angkatan'] ?? '2024') !== '' ? (int)($_GET['angkatan'] ?? '2024') : null;
-include __DIR__.'/../app/views/layout_top.php'; ?>
-<h3>Statistik Mata Kuliah</h3>
-<form class="row g-2 mb-3" method="get">
- <div class="col-auto"><select name="semester" class="form-select"><?php foreach (daftarSemester() as $s): ?><option <?=$s['semester']===$sem?'selected':''?>><?=e($s['semester'])?></option><?php endforeach; ?></select></div>
- <div class="col-auto"><input name="batas" type="number" value="<?=e($batas)?>" class="form-control" style="width:90px"></div>
- <div class="col-auto"><button class="btn btn-primary">Terapkan</button></div>
-</form>
-<h6>Ringkasan per MK (2g, 2h, 2j)</h6>
-<table class="table table-sm"><tr><th>Mata Kuliah</th><th>Peserta</th><th>Tertinggi</th><th>Terendah</th><th>Tdk Lulus</th></tr>
-<?php foreach (statistikMk($sem, $batas) as $r): ?>
-<?php if ((int)$r['jumlah_peserta'] === 0): ?><tr class="table-secondary text-muted"><td><?=e($r['nama_mk'])?></td><td colspan="4">tidak ada peserta</td></tr>
-<?php else: ?><tr><td><?=e($r['nama_mk'])?></td><td><?=e($r['jumlah_peserta'])?></td><td><?=e($r['nilai_tertinggi'])?></td><td><?=e($r['nilai_terendah'])?></td><td><?=e($r['jumlah_tidak_lulus'])?></td></tr><?php endif; endforeach; ?></table>
-<h6 class="mt-4">Rata-rata nilai, semua semester (2c)</h6>
-<table class="table table-sm" style="max-width:500px"><?php foreach (rataNilaiPerMk() as $r): ?><tr><td><?=e($r['kode_mk'])?></td><td><?=e($r['nama_mk'])?></td><td><?=e($r['rata_rata'])?></td></tr><?php endforeach; ?></table>
-<h6 class="mt-4">Soal 2f — Daftar peserta mata kuliah berdasarkan angkatan</h6>
-<form class="row g-2 mb-2" method="get"><input type="hidden" name="semester" value="<?=e($sem)?>">
- <div class="col-auto"><select name="kode_mk" class="form-select"><?php foreach (mkDanDosen() as $r): ?><option value="<?=e($r['kode_mk'])?>" <?=$r['kode_mk']===$kode?'selected':''?>><?=e($r['nama_mk'])?></option><?php endforeach; ?></select></div>
- <div class="col-auto"><input name="angkatan" placeholder="Angkatan" value="<?=e($ang)?>" class="form-control" style="width:110px"></div>
- <div class="col-auto"><button class="btn btn-outline-primary">Filter</button></div></form>
-<table class="table table-sm" style="max-width:600px"><tr><th>NIM</th><th>Nama</th><th>Nilai</th></tr>
-<?php foreach (pesertaMk($kode, $ang) as $r): ?><tr><td><?=e($r['nim'])?></td><td><?=e($r['nama'])?></td><td><?=$r['nilai_angka']===null?'–':e($r['nilai_angka'])?></td></tr><?php endforeach; ?></table>
-<h6 class="mt-4">MK dengan minimal 2 mahasiswa tidak lulus (2j)</h6>
-<table class="table table-sm" style="max-width:400px"><?php foreach (mkTidakLulus($batas) as $r): ?><tr><td><?=e($r['nama_mk'])?></td><td><?=e($r['jumlah_tidak_lulus'])?></td></tr><?php endforeach; ?></table>
-<?php include __DIR__.'/../app/views/layout_bottom.php';
-=======
-require_once __DIR__.'/../app/auth.php';require_once __DIR__.'/../app/models/KrsNilai.php';wajib_login();
-$default=function_exists('config')?(config()['SEMESTER_AKTIF']??'2026/2027 Ganjil'):'2026/2027 Ganjil';$semester=trim($_GET['semester']??$default);
-$total=total_sks_mahasiswa($semester);$peserta=peserta_per_mk($semester);$rata=rata_rata_tertimbang($semester);
-function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
-?><!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Statistik Akademik</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><body class="bg-light">
-<nav class="navbar navbar-dark px-3" style="background:#0e3b2c"><a class="navbar-brand" href="index.php">SiAkad</a><a class="text-white" href="logout.php">Keluar</a></nav><main class="container py-4"><h2>Statistik Akademik</h2>
-<form method="get" class="d-flex gap-2 mb-4"><input class="form-control" name="semester" value="<?=h($semester)?>"><button class="btn btn-success">Tampilkan</button></form>
-<?php foreach([['Total SKS per Mahasiswa (2e)',$total,['nim'=>'NIM','nama'=>'Nama','total_sks'=>'Total SKS']],['Peserta per Mata Kuliah (2f)',$peserta,['kode_mk'=>'Kode MK','nama_mk'=>'Mata Kuliah','jumlah_peserta'=>'Jumlah Peserta']],['Rata-rata Nilai Tertimbang SKS (2i)',$rata,['nim'=>'NIM','nama'=>'Nama','rata_tertimbang'=>'Rata-rata Tertimbang']]] as [$title,$rows,$cols]):?>
-<section class="card card-body mb-4"><h5><?=h($title)?></h5><div class="table-responsive"><table class="table table-striped"><thead><tr><?php foreach($cols as $label):?><th><?=h($label)?></th><?php endforeach;?></tr></thead><tbody><?php foreach($rows as $r):?><tr><?php foreach($cols as $field=>$label):?><td><?=($field==='rata_tertimbang'&&$r[$field]===null)?'–':h($r[$field])?></td><?php endforeach;?></tr><?php endforeach;?></tbody></table></div></section><?php endforeach;?>
-</main></body></html>
->>>>>>> c263c60718b40703960b5796a790a032ecc3f8df
+require_once __DIR__ . '/../app/models/Akademik.php';
+
+wajib_login();
+
+// FILTER
+$sem = $_GET['semester'] ?? config()['SEMESTER_AKTIF'];
+$batas = (float)($_GET['batas'] ?? config()['BATAS_LULUS']);
+
+$kode = $_GET['kode_mk'] ?? 'IF201';
+
+$angkatanInput = $_GET['angkatan'] ?? '2024';
+$ang = $angkatanInput !== '' ? (int)$angkatanInput : null;
+
+// AMBIL DATA STATISTIK
+$dataStatistik = statistikMk($sem, $batas);
+$dataRata = rataNilaiPerMk();
+$dataPeserta = pesertaMk($kode, $ang);
+$dataTidakLulus = mkTidakLulus($batas);
+
+$daftarMK = mkDanDosen();
+
+include __DIR__ . '/../app/views/layout_top.php';
+?>
+
+<div class="kepala-halaman">
+    <h3>Statistik Mata Kuliah</h3>
+    <p>
+        Informasi statistik akademik, persebaran peserta,
+        dan hasil evaluasi mata kuliah.
+    </p>
+</div>
+
+
+<!-- FILTER STATISTIK -->
+<section class="panel mb-4">
+    <h6>Filter Statistik</h6>
+
+    <form method="get" class="row g-3">
+
+        <div class="col-md-5">
+            <label class="form-label">Semester</label>
+
+            <select name="semester" class="form-select">
+                <?php foreach (daftarSemester() as $s): ?>
+                    <option
+                        value="<?= e($s['semester']) ?>"
+                        <?= $s['semester'] === $sem ? 'selected' : '' ?>
+                    >
+                        <?= e($s['semester']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Batas Kelulusan</label>
+
+            <input
+                type="number"
+                name="batas"
+                class="form-control"
+                value="<?= e($batas) ?>"
+                min="0"
+                max="100"
+                step="0.01"
+            >
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-primary w-100">
+                Terapkan Filter
+            </button>
+        </div>
+
+    </form>
+</section>
+
+
+<!-- STATISTIK MATA KULIAH -->
+<section class="panel mb-4">
+
+    <h6>Ringkasan per Mata Kuliah (2g, 2h, 2j)</h6>
+
+    <div class="table-responsive">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Mata Kuliah</th>
+                    <th>Peserta</th>
+                    <th>Nilai Tertinggi</th>
+                    <th>Nilai Terendah</th>
+                    <th>Tidak Lulus</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php foreach ($dataStatistik as $r): ?>
+
+                    <?php if ((int)$r['jumlah_peserta'] === 0): ?>
+
+                        <tr class="table-secondary">
+                            <td><?= e($r['nama_mk']) ?></td>
+                            <td colspan="4" class="text-muted">
+                                Belum ada peserta
+                            </td>
+                        </tr>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td><?= e($r['nama_mk']) ?></td>
+
+                            <td>
+                                <span class="lencana">
+                                    <?= e($r['jumlah_peserta']) ?>
+                                </span>
+                            </td>
+
+                            <td><?= e($r['nilai_tertinggi']) ?></td>
+
+                            <td><?= e($r['nilai_terendah']) ?></td>
+
+                            <td>
+                                <?php if ((int)$r['jumlah_tidak_lulus'] > 0): ?>
+                                    <span class="lencana merah">
+                                        <?= e($r['jumlah_tidak_lulus']) ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="lencana">0</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                <?php endforeach; ?>
+
+                <?php if (!$dataStatistik): ?>
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            Belum ada data statistik.
+                        </td>
+                    </tr>
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+    </div>
+
+</section>
+
+
+<!-- RATA-RATA NILAI -->
+<section class="panel mb-4">
+
+    <h6>Rata-rata Nilai Semua Semester (2c)</h6>
+
+    <div class="table-responsive">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Kode MK</th>
+                    <th>Nama Mata Kuliah</th>
+                    <th>Rata-rata Nilai</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php foreach ($dataRata as $r): ?>
+
+                    <tr>
+                        <td><?= e($r['kode_mk']) ?></td>
+                        <td><?= e($r['nama_mk']) ?></td>
+                        <td>
+                            <span class="lencana emas">
+                                <?= e($r['rata_rata']) ?>
+                            </span>
+                        </td>
+                    </tr>
+
+                <?php endforeach; ?>
+
+                <?php if (!$dataRata): ?>
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">
+                            Belum ada data nilai.
+                        </td>
+                    </tr>
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+    </div>
+
+</section>
+
+
+<!-- PESERTA BERDASARKAN ANGKATAN -->
+<section class="panel mb-4">
+
+    <h6>Daftar Peserta Mata Kuliah Berdasarkan Angkatan (2f)</h6>
+
+    <form method="get" class="row g-3 mb-3">
+
+        <input type="hidden" name="semester" value="<?= e($sem) ?>">
+        <input type="hidden" name="batas" value="<?= e($batas) ?>">
+
+        <div class="col-md-6">
+            <label class="form-label">Mata Kuliah</label>
+
+            <select name="kode_mk" class="form-select">
+
+                <?php foreach ($daftarMK as $r): ?>
+
+                    <option
+                        value="<?= e($r['kode_mk']) ?>"
+                        <?= $r['kode_mk'] === $kode ? 'selected' : '' ?>
+                    >
+                        <?= e($r['kode_mk'] . ' - ' . $r['nama_mk']) ?>
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Angkatan</label>
+
+            <input
+                type="number"
+                name="angkatan"
+                class="form-control"
+                placeholder="Contoh: 2024"
+                value="<?= e($angkatanInput) ?>"
+            >
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-outline-primary w-100">
+                Filter Peserta
+            </button>
+        </div>
+
+    </form>
+
+
+    <div class="table-responsive">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>NIM</th>
+                    <th>Nama Mahasiswa</th>
+                    <th>Nilai</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php foreach ($dataPeserta as $r): ?>
+
+                    <tr>
+                        <td><?= e($r['nim']) ?></td>
+                        <td><?= e($r['nama']) ?></td>
+
+                        <td>
+                            <?= $r['nilai_angka'] === null
+                                ? '–'
+                                : e($r['nilai_angka']) ?>
+                        </td>
+                    </tr>
+
+                <?php endforeach; ?>
+
+                <?php if (!$dataPeserta): ?>
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">
+                            Tidak ada peserta yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+    </div>
+
+</section>
+
+
+<!-- MATA KULIAH DENGAN MAHASISWA TIDAK LULUS -->
+<section class="panel mb-4">
+
+    <h6>MK dengan Minimal 2 Mahasiswa Tidak Lulus (2j)</h6>
+
+    <p class="text-muted">
+        Batas kelulusan: <?= e($batas) ?>
+    </p>
+
+    <div class="table-responsive">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Nama Mata Kuliah</th>
+                    <th>Jumlah Tidak Lulus</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php foreach ($dataTidakLulus as $r): ?>
+
+                    <tr>
+                        <td><?= e($r['nama_mk']) ?></td>
+
+                        <td>
+                            <span class="lencana merah">
+                                <?= e($r['jumlah_tidak_lulus']) ?>
+                            </span>
+                        </td>
+                    </tr>
+
+                <?php endforeach; ?>
+
+                <?php if (!$dataTidakLulus): ?>
+                    <tr>
+                        <td colspan="2" class="text-center text-muted">
+                            Tidak ada mata kuliah yang memenuhi kriteria.
+                        </td>
+                    </tr>
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+    </div>
+
+</section>
+
+
+<?php include __DIR__ . '/../app/views/layout_bottom.php'; ?>
