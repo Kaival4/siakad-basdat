@@ -1,6 +1,8 @@
-<?php require_once __DIR__.'/../app/models/Akademik.php';
+<?php
+require_once __DIR__ . '/../app/auth.php';
+ require_once __DIR__.'/../app/models/Akademik.php';
 $sem = $_GET['semester'] ?? config()['SEMESTER_AKTIF']; $batas = (float)($_GET['batas'] ?? config()['BATAS_LULUS']);
-$kode = $_GET['kode_mk'] ?? 'IF201'; $ang = ($_GET['angkatan'] ?? '') !== '' ? (int)$_GET['angkatan'] : null;
+$kode = $_GET['kode_mk'] ?? 'IF201'; $ang = ($_GET['angkatan'] ?? '2024') !== '' ? (int)($_GET['angkatan'] ?? '2024') : null;
 include __DIR__.'/../app/views/layout_top.php'; ?>
 <h3>Statistik Mata Kuliah</h3>
 <form class="row g-2 mb-3" method="get">
@@ -15,7 +17,7 @@ include __DIR__.'/../app/views/layout_top.php'; ?>
 <?php else: ?><tr><td><?=e($r['nama_mk'])?></td><td><?=e($r['jumlah_peserta'])?></td><td><?=e($r['nilai_tertinggi'])?></td><td><?=e($r['nilai_terendah'])?></td><td><?=e($r['jumlah_tidak_lulus'])?></td></tr><?php endif; endforeach; ?></table>
 <h6 class="mt-4">Rata-rata nilai, semua semester (2c)</h6>
 <table class="table table-sm" style="max-width:500px"><?php foreach (rataNilaiPerMk() as $r): ?><tr><td><?=e($r['kode_mk'])?></td><td><?=e($r['nama_mk'])?></td><td><?=e($r['rata_rata'])?></td></tr><?php endforeach; ?></table>
-<h6 class="mt-4">Daftar peserta MK (2f)</h6>
+<h6 class="mt-4">Soal 2f — Daftar peserta mata kuliah berdasarkan angkatan</h6>
 <form class="row g-2 mb-2" method="get"><input type="hidden" name="semester" value="<?=e($sem)?>">
  <div class="col-auto"><select name="kode_mk" class="form-select"><?php foreach (mkDanDosen() as $r): ?><option value="<?=e($r['kode_mk'])?>" <?=$r['kode_mk']===$kode?'selected':''?>><?=e($r['nama_mk'])?></option><?php endforeach; ?></select></div>
  <div class="col-auto"><input name="angkatan" placeholder="Angkatan" value="<?=e($ang)?>" class="form-control" style="width:110px"></div>
